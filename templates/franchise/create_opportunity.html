@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Franchise Opportunity | FranchiseHub</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+        h2 { color: #263b5e; }
+        label {
+            display: block;
+            margin-top: 16px;
+            font-weight: bold;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        button {
+            margin-top: 22px;
+            padding: 12px 22px;
+            background: #263b5e;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .messages { color: #b42318; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h2>Create Franchise Opportunity</h2>
+    <p>Publish a new franchise opportunity for interested applicants.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="messages">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Opportunity Name *</label>
+        <input type="text" name="opportunity_name" required>
+
+        <label>Select Verified Brand *</label>
+        <select name="brand_id" required>
+            <option value="">-- Select Brand --</option>
+            {% for brand in brands %}
+                <option value="{{ brand.Id }}">{{ brand.Name }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Industry *</label>
+        <select name="industry" required>
+            <option value="">-- Select Industry --</option>
+            {% for industry in industries %}
+                <option value="{{ industry }}">{{ industry }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Target Location</label>
+        <input type="text" name="target_location"
+               placeholder="Example: Bengaluru">
+
+        <label>Application Deadline</label>
+        <input type="date" name="application_deadline">
+
+        <label>Minimum Investment</label>
+        <input type="number" name="investment_minimum"
+               min="0" step="1">
+
+        <label>Maximum Investment</label>
+        <input type="number" name="investment_maximum"
+               min="0" step="1">
+
+        <label>Required Space (Sq. Ft.)</label>
+        <input type="number" name="required_space"
+               min="0" step="1">
+
+        <label>Required Experience</label>
+        <select name="required_experience">
+            <option value="">-- Select Experience --</option>
+            {% for experience in experiences %}
+                <option value="{{ experience }}">{{ experience }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Eligibility Criteria</label>
+        <textarea name="eligibility_criteria"
+                  rows="5"
+                  placeholder="Describe the eligibility requirements"></textarea>
+
+        <button type="submit">Create Opportunity</button>
+
+    </form>
+
+</div>
+</body>
+</html>

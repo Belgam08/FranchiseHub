@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <h2>Outlets</h2>
+  {% for outlet in outlets %}
+  <a href="{% url 'outlet_detail' outlet.id %}" class="text-decoration-none text-reset">
+  <div class="card p-3 mb-2">
+    <h5>{{ outlet.name }} - {{ outlet.brand_name }}</h5>
+    <p>{{ outlet.location }} | {{ outlet.operational_status }} | Setup ready: {{ outlet.setup_ready|yesno:"Yes,No" }}</p>
+  </div>
+  </a>
+  {% empty %}<p>No outlets.</p>{% endfor %}
+</div>
+{% endblock %}

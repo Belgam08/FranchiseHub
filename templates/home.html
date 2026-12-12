@@ -1,0 +1,53 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Home | FranchiseHub{% endblock %}
+
+{% block content %}
+
+<section class="container py-5">
+    <div class="row align-items-center min-vh-75">
+        <div class="col-lg-7">
+            <span class="badge bg-primary mb-3">Franchise Management Platform</span>
+
+            <h1 class="display-4 fw-bold">
+                Manage Your Franchise Network with Confidence
+            </h1>
+
+            <p class="lead text-secondary mt-3">
+                FranchiseHub simplifies franchise onboarding, application
+                tracking, agreement management, outlet monitoring and audits
+                through one integrated platform.
+            </p>
+
+            <a href="/accounts/register/" class="btn btn-primary btn-lg mt-3">
+                Get Started
+            </a>
+
+            <a href="/accounts/login/" class="btn btn-outline-dark btn-lg mt-3 ms-2">
+                Sign In
+            </a>
+        </div>
+
+        <div class="col-lg-5 mt-5 mt-lg-0">
+            <div class="p-5 bg-white rounded-4 shadow text-center">
+                <h2 class="fw-bold text-primary">FranchiseHub</h2>
+                <p class="text-secondary mt-3">
+                    One platform. Multiple brands. Smarter franchise operations.
+                </p>
+                <div class="row mt-4">
+                    <div class="col-6">
+                        <h3 class="text-primary">01</h3>
+                        <p>Onboarding</p>
+                    </div>
+                    <div class="col-6">
+                        <h3 class="text-primary">02</h3>
+                        <p>Outlet Audits</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

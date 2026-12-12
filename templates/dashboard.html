@@ -1,0 +1,166 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | FranchiseHub{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">
+                Welcome, {{ request.user.username }}!
+            </h2>
+
+            <p class="text-secondary">
+                FranchiseHub Dashboard |
+                Role: <strong>{{ profile.get_role_display }}</strong>
+            </p>
+        </div>
+
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger">Logout</button>
+        </form>
+    </div>
+
+    <div class="row g-4">
+
+        {% if dashboard_type == 'admin' %}
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 p-4 h-100">
+                    <h5>Brand Verification</h5>
+                    <p class="text-secondary">Review and approve brand registrations.</p>
+                    <a href="{% url 'brand_list' %}" class="btn btn-outline-primary">Manage Brands</a>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 p-4 h-100">
+                    <h5>Platform Management</h5>
+                    <p class="text-secondary">Manage the FranchiseHub platform.</p>
+                    <a href="{% url 'agreement_list' %}" class="btn btn-outline-primary mt-2">Agreements</a>
+                    <a href="{% url 'outlet_list' %}" class="btn btn-outline-primary mt-2">Outlets</a>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 p-4 h-100">
+                    <h5>Reports & Analytics</h5>
+                    <p class="text-secondary">Monitor platform performance.</p>
+                    <p>{{ application_count }} applications · {{ approval_count }} approved · {{ rejection_count }} rejected</p>
+                    <p>Average compliance: {{ compliance_average }}%</p>
+                </div>
+            </div>
+
+        {% elif dashboard_type == 'brand_manager' %}
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 p-4 h-100">
+                    <h5>My Brand</h5>
+                    <p class="text-secondary">Manage your brand profile.</p>
+                    <a href="{% url 'brand_list' %}" class="btn btn-outline-primary">View Brands</a>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 p-4 h-100">
+                    <h5>Franchise Opportunities</h5>
+                    <p class="text-secondary">Create and manage franchise opportunities.</p>
+                    <a href="{% url 'opportunity_list' %}" class="btn btn-outline-primary">
+                        Manage Opportunities
+                    </a>
+                    <a href="{% url 'create_opportunity' %}" class="btn btn-primary mt-2">
+                        + Create Opportunity
+                    </a>
+                    <a href="{% url 'salesforce_login' %}" class="btn btn-outline-primary mt-2">
+                        Connect Salesforce
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 p-4 h-100">
+                    <h5>Applications</h5>
+                    <p class="text-secondary">Review applicant applications.</p>
+                    <p>Average compliance: {{ compliance_average }}%</p>
+                    <a href="{% url 'brand_applications' %}" class="btn btn-outline-primary">View Applications</a>
+                    <a href="{% url 'applicant_directory' %}" class="btn btn-primary mt-2">Discover Applicants</a>
+                    <a href="{% url 'audit_templates' %}" class="btn btn-outline-secondary mt-2">Audit Templates</a>
+                    <a href="{% url 'audit_list' %}" class="btn btn-outline-primary mt-2">Audits</a>
+                    <a href="{% url 'agreement_list' %}" class="btn btn-outline-secondary mt-2">Agreements</a>
+                    <a href="{% url 'outlet_list' %}" class="btn btn-outline-secondary mt-2">Outlets</a>
+                </div>
+            </div>
+
+        {% elif dashboard_type == 'applicant' %}
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 p-4 h-100">
+                    <h5>Explore Brands</h5>
+                    <p class="text-secondary">Discover franchise brands.</p>
+                    <a href="{% url 'brand_list' %}" class="btn btn-outline-primary">Browse Brands</a>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 p-4 h-100">
+                    <h5>My Applications</h5>
+                    <p class="text-secondary">Track your franchise applications.</p>
+                    <a href="{% url 'my_applications' %}" class="btn btn-outline-primary">View Applications</a>
+                    <a href="{% url 'applicant_profile' %}" class="btn btn-primary mt-2">Edit Profile</a>
+                    <a href="{% url 'opportunity_list' %}" class="btn btn-outline-secondary mt-2">Browse Opportunities</a>
+                </div>
+            </div>
+
+        {% elif dashboard_type == 'auditor' %}
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 p-4 h-100">
+                    <h5>Assigned Outlets</h5>
+                    <p class="text-secondary">View assigned franchise outlets.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 p-4 h-100">
+                    <h5>Outlet Audits</h5>
+                    <p class="text-secondary">Conduct outlet inspections.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 p-4 h-100">
+                    <h5>Corrective Actions</h5>
+                    <p class="text-secondary">Track audit findings.</p>
+                    <a href="{% url 'audit_list' %}" class="btn btn-outline-primary">View Audits</a>
+                </div>
+            </div>
+
+        {% elif dashboard_type == 'outlet_manager' %}
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 p-4 h-100">
+                    <h5>My Outlets</h5>
+                    <p class="text-secondary">Active outlets: {{ active_outlet_count }}</p>
+                    <a href="{% url 'outlet_list' %}" class="btn btn-outline-primary">View Outlets</a>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 p-4 h-100">
+                    <h5>Compliance</h5>
+                    <p class="text-secondary">View outlet audit status.</p>
+                    <a href="{% url 'audit_list' %}" class="btn btn-outline-primary">View Audits</a>
+                </div>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

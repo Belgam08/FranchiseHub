@@ -1,0 +1,43 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f5f7fb;
+    color: #263238;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.navbar {
+    background: #172554;
+    padding: 16px 0;
+}
+
+.navbar-brand {
+    font-size: 25px;
+    letter-spacing: 0.5px;
+}
+
+.nav-link {
+    color: #ffffff !important;
+    margin-left: 18px;
+}
+
+.nav-link:hover {
+    color: #93c5fd !important;
+}
+
+main {
+    flex: 1;
+}
+
+footer {
+    background: #172554;
+    color: #ffffff;
+}

@@ -1,0 +1,213 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Brand Management | FranchiseHub{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Brand Management</h2>
+            <p class="text-secondary">
+                Manage franchise brands across your network.
+            </p>
+        </div>
+    </div>
+
+    <!-- Django Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if request.user.profile.role == 'ADMIN' or request.user.profile.role == 'BRAND_MANAGER' %}
+    <!-- Add Brand Form -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body p-4">
+
+            <h4 class="fw-bold mb-4">Register a New Brand</h4>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Brand Name *</label>
+                        <input type="text" name="brand_name"
+                               class="form-control" required>
+                    </div>
+                    {% endif %}
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Company Email</label>
+                        <input type="email" name="company_email"
+                               class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">
+                            Company Registration Number
+                        </label>
+                        <input type="text" name="registration_number"
+                               class="form-control">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Contact Number</label>
+                        <input type="tel" name="contact_number"
+                               class="form-control">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Headquarters</label>
+                        <input type="text" name="headquarters"
+                               class="form-control">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Industry *</label>
+                        <select name="industry" class="form-select" required>
+                            <option value="">Select Industry</option>
+
+                            {% for industry in industries %}
+                                <option value="{{ industry }}">
+                                    {{ industry }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Website</label>
+                        <input type="url" name="website"
+                               class="form-control"
+                               placeholder="https://example.com">
+                    </div>
+
+                    <div class="col-12 mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description"
+                                  class="form-control"
+                                  rows="3"></textarea>
+                    </div>
+
+                </div>
+
+                <p class="text-secondary small">
+                    Initial registration status: Submitted
+                </p>
+
+                <button type="submit" class="btn btn-primary px-4">
+                    Register Brand
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Registered Brands -->
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-4">
+
+            <div class="d-flex justify-content-between mb-4">
+                <h4 class="fw-bold">Registered Brands</h4>
+                <span class="badge bg-success">
+                    Salesforce Connected
+                </span>
+            </div>
+
+            <h5 class="mb-3">
+                Total Brands: {{ brands|length }}
+            </h5>
+
+            <div class="row">
+
+                {% for brand in brands %}
+
+                    <div class="col-md-6 col-lg-4 mb-4">
+
+                        <div class="card h-100 shadow-sm rounded-4">
+
+                            <div class="card-body p-4">
+
+                                <span class="badge bg-primary mb-3">
+                                    {{ brand.Industry__c|default:"Industry not specified" }}
+                                </span>
+
+{% if request.user.profile.role == 'ADMIN' %}
+    {% if brand.Registration_Status__c == 'Submitted' or brand.Registration_Status__c == 'Under Review' %}
+
+        <div class="d-flex gap-2 mt-3">
+
+            <form method="POST"
+                  action="{% url 'approve_brand' brand.Id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success btn-sm">
+                    Approve
+                </button>
+            </form>
+
+            <form method="POST"
+                  action="{% url 'reject_brand' brand.Id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">
+                    Reject
+                </button>
+            </form>
+
+        </div>
+
+    {% endif %}
+{% endif %}
+
+
+                                <h5 class="fw-bold">
+                                    {{ brand.Name }}
+                                </h5>
+
+                                <p class="text-secondary small">
+                                    {{ brand.Company_Email__c|default:"No email provided" }}
+                                </p>
+
+                                <hr>
+
+                                <p class="mb-1 small text-secondary">
+                                    Registration Status
+                                </p>
+
+                                <span class="badge bg-info text-dark">
+                                    {{ brand.Registration_Status__c|default:"Not specified" }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="col-12 text-center py-4">
+                        <p class="text-secondary">
+                            No brands registered yet.
+                        </p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

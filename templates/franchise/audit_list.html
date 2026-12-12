@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <h2>Outlet Audits</h2>
+  {% if request.user.profile.role == 'BRAND_MANAGER' %}
+  <form method="post" action="{% url 'create_audit' %}" class="card p-3 mb-3">
+    {% csrf_token %}
+    <select class="form-select mb-2" name="outlet_id" required>
+      <option value="">Select outlet</option>
+      {% for outlet in outlets %}<option value="{{ outlet.id }}">{{ outlet.name }}</option>{% endfor %}
+    </select>
+    <select class="form-select mb-2" name="template_id" required>
+      <option value="">Select template</option>
+      {% for template in templates %}<option value="{{ template.id }}">{{ template.name }}</option>{% endfor %}
+    </select>
+    <select class="form-select mb-2" name="auditor_id" required>
+      <option value="">Assign auditor</option>
+      {% for auditor in auditors %}<option value="{{ auditor.id }}">{{ auditor.username }}</option>{% endfor %}
+    </select>
+    <input class="form-control mb-2" type="date" name="inspection_date" required>
+    <button class="btn btn-primary" type="submit">Schedule Audit</button>
+  </form>
+  {% endif %}
+  {% for audit in audits %}
+  <div class="card p-3 mb-3">
+    <h5><a href="{% url 'audit_detail' audit.id %}">{{ audit.outlet.name }} - {{ audit.template.name }}</a></h5>
+    <p>Date: {{ audit.inspection_date }} | Score: {{ audit.compliance_score }}% | Completed: {{ audit.completed|yesno:"Yes,No" }}</p>
+    {% for action in audit.corrective_actions.all %}
+      {% if request.user.profile.role == 'BRAND_MANAGER' or request.user.profile.role == 'ADMIN' or request.user.profile.role == 'OUTLET_MANAGER' %}
+      <form method="post" action="{% url 'close_corrective_action' action.id %}" class="mt-2">
+        {% csrf_token %}
+        <span>{{ action.description }} - {{ action.status }}</span>
+        <input class="form-control mb-2" name="assigned_to" value="{{ action.assigned_to_id|default:'' }}" placeholder="Responsible user ID">
+        <input class="form-control mb-2" type="date" name="due_date" value="{{ action.due_date|date:'Y-m-d' }}">
+        <textarea class="form-control mb-2" name="closure_notes" placeholder="Progress or closure notes">{{ action.closure_notes }}</textarea>
+        <select class="form-select d-inline-block w-auto" name="status">
+          {% for status, label in action.STATUS_CHOICES %}<option value="{{ status }}" {% if action.status == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-outline-primary" type="submit">Update Action</button>
+      </form>
+      {% endif %}
+    {% endfor %}
+    {% if request.user.profile.role == 'AUDITOR' and not audit.completed %}
+    <form method="post" action="{% url 'conduct_audit' audit.id %}">
+      {% csrf_token %}
+      {% for criterion in audit.template.criteria.all %}
+      <p class="mb-1">{{ criterion.name }}</p>
+      <label class="me-3"><input type="radio" name="criterion_{{ criterion.id }}" value="Pass" required> Pass</label>
+      <label><input type="radio" name="criterion_{{ criterion.id }}" value="Fail" required> Fail</label>
+      <input class="form-control mb-2" name="comments_{{ criterion.id }}" placeholder="Comments">
+      {% endfor %}
+      <input class="form-control mb-2" type="date" name="due_date">
+      <textarea class="form-control mb-2" name="notes" placeholder="Audit notes"></textarea>
+      <button class="btn btn-primary">Submit Audit</button>
+    </form>
+    {% endif %}
+  </div>
+  {% empty %}<p>No audits.</p>{% endfor %}
+</div>
+{% endblock %}

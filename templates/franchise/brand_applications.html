@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <h2>Brand Applications</h2>
+  {% for application in applications %}
+  <div class="card p-3 mb-3">
+    <h5>{{ application.opportunity_name }} - {{ application.applicant.username }}</h5>
+    <p>Status: {{ application.status }}</p>
+    <form method="post" action="{% url 'review_application' application.id %}">
+      {% csrf_token %}
+      <select class="form-select mb-2" name="status">
+        {% for status, label in application.STATUS_CHOICES %}<option value="{{ status }}" {% if application.status == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <textarea class="form-control mb-2" name="rejection_reason" placeholder="Rejection reason">{{ application.rejection_reason }}</textarea>
+      <textarea class="form-control mb-2" name="additional_information_request" placeholder="Additional information request">{{ application.additional_information_request }}</textarea>
+      <button class="btn btn-primary" type="submit">Update Review</button>
+    </form>
+    {% if application.status == 'Approved' %}
+    <form method="post" action="{% url 'create_agreement' application.id %}" class="mt-3">
+      {% csrf_token %}
+      <input class="form-control mb-2" type="date" name="start_date" placeholder="Agreement start date">
+      <input class="form-control mb-2" type="date" name="end_date" placeholder="Agreement end date">
+      <textarea class="form-control mb-2" name="agreement_details" placeholder="Agreement details"></textarea>
+      <button class="btn btn-success" type="submit">Create Agreement</button>
+    </form>
+    {% endif %}
+  </div>
+  {% empty %}<p>No applications for your brands.</p>{% endfor %}
+</div>
+{% endblock %}

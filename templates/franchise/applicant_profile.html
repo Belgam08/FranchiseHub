@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <h2>Applicant Profile</h2>
+  <form method="post" class="card p-4">
+    {% csrf_token %}
+    <label class="form-label">Investment Capacity</label>
+    <input class="form-control mb-3" type="number" step="0.01" name="investment_capacity" value="{{ profile.investment_capacity|default:'' }}">
+    <label class="form-label">Experience</label>
+    <textarea class="form-control mb-3" name="experience">{{ profile.experience }}</textarea>
+    <label class="form-label">Preferred Location</label>
+    <input class="form-control mb-3" name="preferred_location" value="{{ profile.preferred_location }}">
+    <label class="form-label">Relevant Details</label>
+    <textarea class="form-control mb-3" name="details">{{ profile.details }}</textarea>
+    <button class="btn btn-primary" type="submit">Save Profile</button>
+  </form>
+</div>
+{% endblock %}

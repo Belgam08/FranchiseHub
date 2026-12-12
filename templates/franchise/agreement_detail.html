@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <a href="{% url 'agreement_list' %}" class="btn btn-link">&larr; Back to Agreements</a>
+  <div class="card p-4">
+    <h2>{{ agreement.agreement_number }}</h2>
+    <p><strong>Application:</strong> {{ agreement.application.opportunity_name }}</p>
+    <p><strong>Applicant:</strong> {{ agreement.application.applicant.username }}</p>
+    <p><strong>Status:</strong> {{ agreement.status }}</p>
+    <p><strong>Start:</strong> {{ agreement.start_date|default:"Not set" }}</p>
+    <p><strong>End:</strong> {{ agreement.end_date|default:"Not set" }}</p>
+    <p><strong>Fee:</strong> {{ agreement.fee|default:"Not set" }}</p>
+    <p><strong>Terms:</strong> {{ agreement.terms|default:"Not provided" }}</p>
+  </div>
+</div>
+{% endblock %}

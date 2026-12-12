@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <a href="{% url 'audit_list' %}" class="btn btn-link">&larr; Back to Audits</a>
+  <div class="card p-4">
+    <h2>{{ audit.template.name }}</h2>
+    <p><strong>Outlet:</strong> {{ audit.outlet.name }}</p>
+    <p><strong>Auditor:</strong> {{ audit.auditor.username }}</p>
+    <p><strong>Inspection date:</strong> {{ audit.inspection_date }}</p>
+    <p><strong>Compliance score:</strong> {{ audit.compliance_score }}%</p>
+    <p><strong>Submitted:</strong> {{ audit.completed|yesno:"Yes,No" }}</p>
+    <p><strong>Notes:</strong> {{ audit.notes|default:"None" }}</p>
+  </div>
+  <div class="card p-4 mt-3">
+    <h4>Checklist Responses</h4>
+    {% for response in audit.responses.all %}
+    <p>{{ response.criterion.name }} - {% if response.passed %}Pass{% else %}Fail{% endif %} - {{ response.comments|default:"No comments" }}</p>
+    {% empty %}<p>No responses submitted.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

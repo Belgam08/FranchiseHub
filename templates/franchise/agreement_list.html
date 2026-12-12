@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <h2>Franchise Agreements</h2>
+  {% for agreement in agreements %}
+  <div class="card p-3 mb-3">
+    <h5><a href="{% url 'agreement_detail' agreement.id %}">{{ agreement.agreement_number }}</a></h5>
+    <p>{{ agreement.application.opportunity_name }} | {{ agreement.status }}</p>
+    <p>{{ agreement.start_date|default:"Start not set" }} - {{ agreement.end_date|default:"End not set" }}</p>
+    {% if request.user.profile.role == 'BRAND_MANAGER' or request.user.profile.role == 'ADMIN' %}
+    <form method="post" action="{% url 'update_agreement_status' agreement.id %}">
+      {% csrf_token %}
+      <select class="form-select mb-2" name="status">
+        {% for status, label in agreement.STATUS_CHOICES %}<option value="{{ status }}" {% if agreement.status == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-outline-primary" type="submit">Update Agreement Status</button>
+    </form>
+    {% endif %}
+    {% if not agreement.outlet %}
+    <form method="post" action="{% url 'create_outlet' agreement.id %}">
+      {% csrf_token %}
+      <input class="form-control mb-2" name="name" placeholder="Outlet name" required>
+      <input class="form-control mb-2" name="location" placeholder="Outlet location" required>
+      <button class="btn btn-success" type="submit">Create Outlet</button>
+    </form>
+    {% else %}
+    <p>Outlet: {{ agreement.outlet.name }}</p>
+    {% endif %}
+  </div>
+  {% empty %}<p>No agreements.</p>{% endfor %}
+</div>
+{% endblock %}

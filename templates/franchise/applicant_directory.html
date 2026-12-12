@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <h2>Applicant Discovery</h2>
+  <form class="mb-3"><input class="form-control" name="location" placeholder="Preferred location" value="{{ request.GET.location }}"></form>
+  {% for profile in profiles %}
+  <div class="card p-3 mb-2">
+    <h5>{{ profile.user.username }}</h5>
+    <p>Investment: {{ profile.investment_capacity|default:"Not specified" }} | Location: {{ profile.preferred_location|default:"Not specified" }}</p>
+    <p>{{ profile.experience }} {{ profile.details }}</p>
+  </div>
+  {% empty %}<p>No applicants found.</p>{% endfor %}
+</div>
+{% endblock %}

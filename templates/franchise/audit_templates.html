@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <h2>Audit Templates</h2>
+  <form method="post" action="{% url 'create_audit_template' %}" class="card p-3 mb-3">
+    {% csrf_token %}
+    <select class="form-select mb-2" name="brand_id" required>{% for brand in brands %}<option value="{{ brand.id }}">{{ brand.brand_name }}</option>{% endfor %}</select>
+    <input class="form-control mb-2" name="name" placeholder="Template name" required>
+    <textarea class="form-control mb-2" name="criteria" placeholder="One checklist criterion per line"></textarea>
+    <button class="btn btn-primary">Create Template</button>
+  </form>
+  {% for template in templates %}
+  <div class="card p-3 mb-2">
+    <h5>{{ template.name }}</h5>
+    <form method="post" action="{% url 'update_audit_template' template.id %}">
+      {% csrf_token %}
+      <input class="form-control mb-2" name="name" value="{{ template.name }}">
+      <textarea class="form-control mb-2" name="description">{{ template.description }}</textarea>
+      <label><input type="checkbox" name="is_active" {% if template.is_active %}checked{% endif %}> Active</label>
+      <h6 class="mt-3">Checklist Criteria</h6>
+      {% for criterion in template.criteria.all %}
+      <div class="row g-2 mb-2">
+        <div class="col-md-9">
+          <input class="form-control" name="criterion_name_{{ criterion.id }}" value="{{ criterion.name }}">
+        </div>
+        <div class="col-md-3">
+          <input class="form-control" type="number" min="1" name="criterion_weight_{{ criterion.id }}" value="{{ criterion.weight }}">
+        </div>
+      </div>
+      {% endfor %}
+      <button class="btn btn-outline-primary mt-2">Save Template</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

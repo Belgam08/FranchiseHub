@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <h2>My Applications</h2>
+  {% for application in applications %}
+  <div class="card p-3 mb-2">
+    <h5>{{ application.opportunity_name }} - {{ application.brand_name }}</h5>
+    <p><strong>Status:</strong> {{ application.status }}</p>
+    {% if application.rejection_reason %}<p>Rejection reason: {{ application.rejection_reason }}</p>{% endif %}
+    {% if application.additional_information_request %}<p>Additional information: {{ application.additional_information_request }}</p>{% endif %}
+  </div>
+  {% empty %}<p>No applications submitted.</p>{% endfor %}
+</div>
+{% endblock %}

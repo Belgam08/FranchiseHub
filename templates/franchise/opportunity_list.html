@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Franchise Opportunities | FranchiseHub</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .card {
+            background: white;
+            padding: 22px;
+            margin-top: 18px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+        .status {
+            color: #176b43;
+            font-weight: bold;
+        }
+        a {
+            color: #263b5e;
+            text-decoration: none;
+        }
+        .create-btn {
+            background: #263b5e;
+            color: white;
+            padding: 11px 16px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h2>Franchise Opportunities</h2>
+        <a class="create-btn" href="{% url 'create_opportunity' %}">
+            + Create Opportunity
+        </a>
+    </div>
+
+    {% if opportunities %}
+
+        {% for opportunity in opportunities %}
+
+            <div class="card">
+
+                <h3>{{ opportunity.Name }}</h3>
+
+                <p><strong>Brand:</strong>
+                    {{ opportunity.Brand__r.Name|default:"Not specified" }}
+                </p>
+
+                <p><strong>Industry:</strong>
+                    {{ opportunity.Industry__c|default:"Not specified" }}
+                </p>
+
+                <p><strong>Location:</strong>
+                    {{ opportunity.Target_Location__c|default:"Not specified" }}
+                </p>
+
+                <p><strong>Investment:</strong>
+                    {{ opportunity.Investment_Minimum__c|default:"Not specified" }}
+                    -
+                    {{ opportunity.Investment_Maximum__c|default:"Not specified" }}
+                </p>
+
+                <p><strong>Application Deadline:</strong>
+                    {{ opportunity.Application_Deadline__c|default:"Not specified" }}
+                </p>
+
+                <p><strong>Experience:</strong>
+                    {{ opportunity.Required_Experience__c|default:"Not specified" }}
+                </p>
+
+                <p><strong>Status:</strong>
+                    <span class="status">
+                        {{ opportunity.Opportunity_Status__c }}
+                    </span>
+                </p>
+                {% if request.user.profile.role == 'APPLICANT' %}
+                <form method="post" action="{% url 'apply_for_opportunity' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="opportunity_id" value="{{ opportunity.Id }}">
+                    <input type="hidden" name="opportunity_name" value="{{ opportunity.Name }}">
+                    <input type="hidden" name="brand_id" value="{{ opportunity.Brand__c }}">
+                    <input type="hidden" name="brand_name" value="{{ opportunity.Brand__r.Name }}">
+                    <button type="submit" class="create-btn">Apply</button>
+                </form>
+                {% endif %}
+                {% if request.user.profile.role == 'BRAND_MANAGER' %}
+                <form method="post" action="{% url 'update_opportunity_status' opportunity.Id %}">
+                    {% csrf_token %}
+                    <select name="status" class="form-select d-inline-block w-auto">
+                        <option value="Draft" {% if opportunity.Opportunity_Status__c == 'Draft' %}selected{% endif %}>Draft</option>
+                        <option value="Active" {% if opportunity.Opportunity_Status__c == 'Active' %}selected{% endif %}>Active</option>
+                        <option value="Closed" {% if opportunity.Opportunity_Status__c == 'Closed' %}selected{% endif %}>Closed</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Update Status</button>
+                </form>
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="card">
+            <p>No franchise opportunities have been created yet.</p>
+        </div>
+
+    {% endif %}
+
+    <p><a href="{% url 'dashboard_home' %}">← Back to Dashboard</a></p>
+
+</div>
+
+</body>
+</html>
